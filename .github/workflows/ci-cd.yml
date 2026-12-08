@@ -16,11 +16,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Download code
+      # 1. Checkout repository
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      # 2. Set up Node.js
+      # 2. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
@@ -36,32 +36,32 @@ jobs:
       - name: Build Docker image
         run: docker build -f ./dockerfile -t forma-sneakers:latest .
 
-      # 5. Log in to GHCR
-      - name: Log in to GitHub Container Registry
+      # 5. Login to GitHub Container Registry
+      - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # 6. Push Docker image
+      # 6. Tag and push Docker image to GHCR
       - name: Tag and push Docker image to GHCR
         run: |
           OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           docker tag forma-sneakers:latest ghcr.io/${OWNER_LOWER}/forma-sneakers:latest
           docker push ghcr.io/${OWNER_LOWER}/forma-sneakers:latest
 
+  # 7. Deploy application to Render
   deploy:
     needs: build-and-dockerize
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
-      # 7. Trigger Render deployment
       - name: Trigger Render deployment
         run: curl -fsSL -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
 
-  # 8. Send email if any required job fails
+  # 8. Send email notification when pipeline fails
   notify-on-failure:
     needs: [build-and-dockerize, deploy]
     if: ${{ failure() }}
