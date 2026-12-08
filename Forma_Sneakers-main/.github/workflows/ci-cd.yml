@@ -1,0 +1,32 @@
+name: Build and Test Sneaker App
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-dockerize:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Download your code onto GitHub's cloud machine
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Set up Node.js 20 (matching your Dockerfile)
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # 3. Install dependencies and verify the Vite build works
+      - name: Install dependencies and build
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
+
+      # 4. Build the Docker image using your existing dockerfile
+      - name: Build Docker image
+        run: docker build -f ./dockerfile -t forma-sneakers:latest .
