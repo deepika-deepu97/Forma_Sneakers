@@ -13,13 +13,13 @@ jobs:
     steps:
       # 1. Download your code onto GitHub's cloud machine
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # 2. Set up Node.js 20 (matching your Dockerfile)
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '24'
 
       # 3. Install dependencies and verify the Vite build works
       - name: Install dependencies and build
