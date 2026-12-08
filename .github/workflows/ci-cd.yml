@@ -1,5 +1,7 @@
 name: Build and Test Sneaker App
-
+permissions:
+  contents: read
+  packages: write
 on:
   push:
     branches: [ "main" ]
@@ -30,3 +32,14 @@ jobs:
       # 4. Build the Docker image using your existing dockerfile
       - name: Build Docker image
         run: docker build -f ./dockerfile -t forma-sneakers:latest .
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag and push Docker image to GHCR
+        run: |
+          docker tag forma-sneakers:latest ghcr.io/${{ github.repository_owner }}/forma-sneakers:latest
+          docker push ghcr.io/${{ github.repository_owner }}/forma-sneakers:latest
