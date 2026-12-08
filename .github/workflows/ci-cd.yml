@@ -1,3 +1,4 @@
+
 name: Build and Test Sneaker App
 
 permissions:
@@ -6,36 +7,36 @@ permissions:
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build-and-dockerize:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Download your code onto GitHub's cloud machine
+      # 1. Download code
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      # 2. Set up Node.js 24
+      # 2. Set up Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
           node-version: '24'
 
-      # 3. Install dependencies and verify the Vite build works
+      # 3. Install dependencies and build application
       - name: Install dependencies and build
         run: |
           npm install --legacy-peer-deps
           npm run build
 
-      # 4. Build the Docker image using your existing dockerfile
+      # 4. Build Docker image
       - name: Build Docker image
         run: docker build -f ./dockerfile -t forma-sneakers:latest .
 
-      # 5. Log in to GitHub Container Registry
+      # 5. Log in to GHCR
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -43,7 +44,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # 6. Tag and push Docker image to GHCR (lowercase repo path)
+      # 6. Push Docker image
       - name: Tag and push Docker image to GHCR
         run: |
           OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
@@ -56,5 +57,39 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 7. Trigger Render deployment
       - name: Trigger Render deployment
         run: curl -fsSL -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+
+  # 8. Send email if any required job fails
+  notify-on-failure:
+    needs: [build-and-dockerize, deploy]
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send CI/CD Failure Notification
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "FORMA CI/CD Pipeline Failed!"
+          to: ${{ secrets.MAIL_TO }}
+          from: ${{ secrets.MAIL_FROM }}
+          body: |
+            Hello!
+
+            Your FORMA CI/CD pipeline has failed.
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+            Workflow: ${{ github.workflow }}
+
+            Check the failed workflow here:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            Please investigate the failure.
