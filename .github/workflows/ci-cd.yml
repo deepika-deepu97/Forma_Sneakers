@@ -1,7 +1,9 @@
 name: Build and Test Sneaker App
+
 permissions:
   contents: read
   packages: write
+
 on:
   push:
     branches: [ "main" ]
@@ -17,7 +19,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      # 2. Set up Node.js 20 (matching your Dockerfile)
+      # 2. Set up Node.js 24
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
@@ -32,6 +34,8 @@ jobs:
       # 4. Build the Docker image using your existing dockerfile
       - name: Build Docker image
         run: docker build -f ./dockerfile -t forma-sneakers:latest .
+
+      # 5. Log in to GitHub Container Registry
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -39,7 +43,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # 6. Tag and push Docker image to GHCR (lowercase repo path)
       - name: Tag and push Docker image to GHCR
         run: |
-          docker tag forma-sneakers:latest ghcr.io/${{ github.repository_owner }}/forma-sneakers:latest
-          docker push ghcr.io/${{ github.repository_owner }}/forma-sneakers:latest
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          docker tag forma-sneakers:latest ghcr.io/${OWNER_LOWER}/forma-sneakers:latest
+          docker push ghcr.io/${OWNER_LOWER}/forma-sneakers:latest
