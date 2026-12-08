@@ -154,7 +154,7 @@ const RAW_BLUEPRINTS: RawSneakerBlueprint[] = [
     name: 'Air Zoom Alphafly 3',
     category: 'Running',
     styles: ['Running', 'Limited-Edition'],
-    price: 20397,
+    price: 21197,
     originalPrice: 24995,
     silhouette: 'racing-cloud',
     colors: ['cloud', 'cobalt', 'onyx'],
