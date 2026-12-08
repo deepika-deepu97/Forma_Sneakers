@@ -49,3 +49,12 @@ jobs:
           OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           docker tag forma-sneakers:latest ghcr.io/${OWNER_LOWER}/forma-sneakers:latest
           docker push ghcr.io/${OWNER_LOWER}/forma-sneakers:latest
+
+  deploy:
+    needs: build-and-dockerize
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render deployment
+        run: curl -fsSL -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
