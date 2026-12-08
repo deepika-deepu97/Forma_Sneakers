@@ -1,6 +1,0 @@
-{
-  "name": "FORMA",
-  "description": "Multi-brand sneaker retail destination featuring 120+ curated silhouettes across 12 iconic footwear brands.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
